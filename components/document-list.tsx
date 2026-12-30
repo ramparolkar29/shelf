@@ -26,7 +26,7 @@ export default function DocumentList({
     return (
       <div className="rounded-2xl border border-line px-6 py-8 text-center">
         <p className="mono text-[11px] uppercase tracking-[0.22em] text-muted">Nothing here yet</p>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-cream-2">
+        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-2">
           This shelf is empty, so any question returns the honest answer. Upload a PDF, a note file
           or a DOCX above and it becomes searchable in one pass.
         </p>
@@ -35,18 +35,18 @@ export default function DocumentList({
   }
 
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink">
+    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
       {documents.map((doc) => (
         <li
           key={doc.id}
           id={`doc-${doc.id}`}
           data-document-id={doc.id}
-          className="scroll-mt-24 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 transition-colors hover:bg-ink-2"
+          className="scroll-mt-24 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 transition-colors hover:bg-well"
         >
-          <span className="mono w-12 shrink-0 text-[10px] uppercase tracking-[0.18em] text-clay">
+          <span className="mono w-12 shrink-0 text-[10px] uppercase tracking-[0.18em] text-cobalt">
             {doc.kind}
           </span>
-          <span className="min-w-0 flex-1 truncate text-[15px] text-cream" title={doc.fileName}>
+          <span className="min-w-0 flex-1 truncate text-[15px] text-ink" title={doc.fileName}>
             {doc.title}
           </span>
           <span className="mono shrink-0 text-[11px] text-muted">{meta(doc)}</span>
@@ -56,7 +56,7 @@ export default function DocumentList({
             <button
               type="submit"
               aria-label={`Remove ${doc.title} from this workspace`}
-              className="mono text-[10px] uppercase tracking-[0.18em] text-muted transition-colors hover:text-clay-soft"
+              className="mono text-[10px] uppercase tracking-[0.18em] text-muted transition-colors hover:text-cobalt-soft"
             >
               remove
             </button>

@@ -30,7 +30,7 @@ export default function WorkspacePage({
     <main className="mx-auto w-full max-w-6xl px-6 py-10">
       <Link
         href="/app"
-        className="mono text-[11px] uppercase tracking-[0.2em] text-muted transition-colors hover:text-cream"
+        className="mono text-[11px] uppercase tracking-[0.2em] text-muted transition-colors hover:text-ink"
       >
         ← all shelves
       </Link>
@@ -86,7 +86,7 @@ async function Shelf({
       <header className="mt-6 flex flex-wrap items-end justify-between gap-6">
         <div className="rise">
           <h1 className="text-4xl leading-[1.05] tracking-tight break-words">{workspace.name}</h1>
-          <p className="mono mt-4 text-[11px] uppercase tracking-[0.18em] text-cream-2">
+          <p className="mono mt-4 text-[11px] uppercase tracking-[0.18em] text-ink-2">
             {documents.length === 1 ? "1 document" : `${documents.length} documents`} · {chunks}{" "}
             chunks{pages > 0 ? ` · ${pages} pages` : ""} · {chats}{" "}
             {chats === 1 ? "conversation" : "conversations"}
@@ -129,10 +129,10 @@ async function Shelf({
 function ShelfSkeleton() {
   return (
     <div aria-hidden className="mt-10 space-y-6">
-      <div className="h-32 animate-pulse rounded-2xl border border-line bg-ink/60" />
+      <div className="h-32 animate-pulse rounded-2xl border border-line bg-panel/60" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-36 animate-pulse rounded-2xl border border-line bg-ink/60" />
+          <div key={i} className="h-36 animate-pulse rounded-2xl border border-line bg-panel/60" />
         ))}
       </div>
     </div>

@@ -17,11 +17,11 @@ export default function WorkspacesPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-14">
       <div className="rise">
-        <p className="mono text-[11px] uppercase tracking-[0.22em] text-clay">Step 02 / 04</p>
+        <p className="mono text-[11px] uppercase tracking-[0.22em] text-cobalt">Step 02 / 04</p>
         <h1 className="mt-5 text-4xl leading-[1.05] tracking-tight">
           A shelf is one subject you want to ask about.
         </h1>
-        <p className="mt-5 max-w-xl leading-relaxed text-cream-2">
+        <p className="mt-5 max-w-xl leading-relaxed text-ink-2">
           Retrieval stays inside the shelf you are standing in, so a course folder never answers from
           a work project. Make one per topic and drop files straight into it.
         </p>
@@ -51,7 +51,7 @@ async function Shelves() {
 
   if (workspaces.length === 0) {
     return (
-      <p className="mt-10 rounded-2xl border border-line px-6 py-10 text-center leading-relaxed text-cream-2">
+      <p className="mt-10 rounded-2xl border border-line px-6 py-10 text-center leading-relaxed text-ink-2">
         No shelves yet. Name the first one above — a subject, a class, a case.
       </p>
     );
@@ -63,14 +63,14 @@ async function Shelves() {
         <li key={workspace.id} className="group relative">
           <Link
             href={`/app/${workspace.id}`}
-            className="block h-full rounded-2xl border border-line bg-ink p-6 transition-colors hover:border-clay/60"
+            className="block h-full rounded-2xl border border-line bg-panel p-6 transition-colors hover:border-cobalt/60"
           >
             <p className="mono text-[10px] uppercase tracking-[0.18em] text-muted">
               {workspace.documentCount === 1
                 ? "1 document"
                 : `${workspace.documentCount} documents`}
             </p>
-            <h2 className="mt-3 text-lg leading-snug break-words text-cream">{workspace.name}</h2>
+            <h2 className="mt-3 text-lg leading-snug break-words text-ink">{workspace.name}</h2>
             <p className="mono mt-4 text-[11px] text-muted">
               started {humanizeDate(workspace.createdAt) || "recently"}
             </p>
@@ -80,7 +80,7 @@ async function Shelves() {
             <button
               type="submit"
               aria-label={`Delete the workspace ${workspace.name}`}
-              className="mono text-[10px] uppercase tracking-[0.18em] text-muted transition-colors hover:text-clay-soft"
+              className="mono text-[10px] uppercase tracking-[0.18em] text-muted transition-colors hover:text-cobalt-soft"
             >
               delete
             </button>
@@ -95,7 +95,7 @@ function ShelvesSkeleton() {
   return (
     <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-40 animate-pulse rounded-2xl border border-line bg-ink/60" />
+        <div key={i} className="h-40 animate-pulse rounded-2xl border border-line bg-panel/60" />
       ))}
     </div>
   );

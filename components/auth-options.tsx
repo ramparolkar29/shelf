@@ -40,13 +40,13 @@ export default function AuthOptions({ next = "/app" }: { next?: string }) {
         <button
           type="submit"
           disabled={busy}
-          className="flex items-center justify-center gap-3 rounded-xl bg-clay px-5 py-3.5 font-medium text-stage transition-colors hover:bg-clay-soft disabled:cursor-wait disabled:opacity-60"
+          className="flex items-center justify-center gap-3 rounded-xl bg-cobalt px-5 py-3.5 font-medium text-paper transition-colors hover:bg-cobalt-soft disabled:cursor-wait disabled:opacity-60"
         >
           <GoogleMark />
           {googlePending ? "Opening Google…" : "Continue with Google"}
         </button>
         {googleState.error ? (
-          <p role="alert" className="text-sm leading-relaxed text-clay-soft">
+          <p role="alert" className="text-sm leading-relaxed text-cobalt-soft">
             {googleState.error}
           </p>
         ) : null}
@@ -63,12 +63,12 @@ export default function AuthOptions({ next = "/app" }: { next?: string }) {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-xl border border-line bg-ink-2 px-5 py-3.5 text-cream transition-colors hover:border-clay/60 disabled:cursor-wait disabled:opacity-60"
+          className="rounded-xl border border-line bg-well px-5 py-3.5 text-ink transition-colors hover:border-cobalt/60 disabled:cursor-wait disabled:opacity-60"
         >
           {guestPending ? "Opening a guest shelf…" : "Try as guest"}
         </button>
         {guestState.error ? (
-          <p role="alert" className="text-sm leading-relaxed text-clay-soft">
+          <p role="alert" className="text-sm leading-relaxed text-cobalt-soft">
             {guestState.error}
           </p>
         ) : (

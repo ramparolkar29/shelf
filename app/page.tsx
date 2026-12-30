@@ -58,14 +58,14 @@ export default function LandingPage() {
     <main className="relative min-h-screen overflow-hidden">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 [background:radial-gradient(55%_40%_at_78%_18%,rgba(224,97,62,0.20),transparent_70%),radial-gradient(45%_35%_at_12%_78%,rgba(247,242,232,0.07),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 [background:radial-gradient(55%_40%_at_78%_18%,rgba(240,151,19,0.18),transparent_70%),radial-gradient(45%_35%_at_12%_78%,rgba(5,48,199,0.08),transparent_70%)]"
       />
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-8">
-        <span className="mono text-[13px] tracking-[0.3em] text-cream uppercase">shelf</span>
+        <span className="mono text-[13px] tracking-[0.3em] text-ink uppercase">shelf</span>
         <Link
           href="/login"
-          className="mono rounded-full border border-line px-4 py-2 text-[11px] tracking-[0.2em] text-cream-2 uppercase transition-colors hover:border-clay hover:text-cream"
+          className="mono rounded-full border border-line px-4 py-2 text-[11px] tracking-[0.2em] text-ink-2 uppercase transition-colors hover:border-cobalt hover:text-ink"
         >
           Log in
         </Link>
@@ -73,17 +73,17 @@ export default function LandingPage() {
 
       <section className="relative z-10 mx-auto grid w-full max-w-6xl gap-16 px-6 pt-8 pb-24 lg:grid-cols-[1.05fr_1fr] lg:items-center">
         <div className="rise">
-          <p className="mono text-[11px] uppercase tracking-[0.22em] text-clay">
+          <p className="mono text-[11px] uppercase tracking-[0.22em] text-cobalt">
             Chat with your own documents
           </p>
           <h1 className="mt-6 text-[clamp(2.6rem,6.4vw,4.6rem)] leading-[0.98] font-semibold tracking-tight">
             Everything you
             <br />
             have read,
-            <span className="text-clay"> one </span>
+            <span className="text-cobalt"> one </span>
             question away.
           </h1>
-          <p className="mt-7 max-w-lg text-lg leading-relaxed text-cream-2">
+          <p className="mt-7 max-w-lg text-lg leading-relaxed text-ink-2">
             Put the papers on a shelf. Ask the shelf. Get an answer that names the file and the
             passage it came from — or an honest apology when nothing on it covers the question.
           </p>
@@ -91,13 +91,13 @@ export default function LandingPage() {
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <Link
               href={ready ? "/login" : "/login?next=/app"}
-              className="rounded-xl bg-clay px-6 py-3.5 font-medium text-stage transition-colors hover:bg-clay-soft"
+              className="rounded-xl bg-cobalt px-6 py-3.5 font-medium text-paper transition-colors hover:bg-cobalt-soft"
             >
               Open your shelf
             </Link>
             <a
               href="#how"
-              className="mono text-[11px] uppercase tracking-[0.22em] text-muted transition-colors hover:text-cream"
+              className="mono text-[11px] uppercase tracking-[0.22em] text-muted transition-colors hover:text-ink"
             >
               How it works ↓
             </a>
@@ -117,11 +117,11 @@ export default function LandingPage() {
         >
           <div
             aria-hidden
-            className="absolute inset-x-0 top-[42%] h-px bg-gradient-to-r from-transparent via-cream/25 to-transparent"
+            className="absolute inset-x-0 top-[42%] h-px bg-gradient-to-r from-transparent via-ink/25 to-transparent"
           />
           <div
             aria-hidden
-            className="absolute inset-x-[6%] bottom-[7%] h-px bg-gradient-to-r from-transparent via-cream/20 to-transparent"
+            className="absolute inset-x-[6%] bottom-[7%] h-px bg-gradient-to-r from-transparent via-ink/20 to-transparent"
           />
           {CARDS.map((card) => (
             <article key={card.title} className="glass absolute rounded-2xl p-5" style={card.style}>
@@ -129,11 +129,11 @@ export default function LandingPage() {
                 <p className="mono text-[10px] uppercase tracking-[0.18em] text-muted">
                   {card.kind}
                 </p>
-                <h2 className="mt-2 text-[15px] leading-snug break-words text-cream">
+                <h2 className="mt-2 text-[15px] leading-snug break-words text-ink">
                   {card.title}
                 </h2>
-                <p className="mono mt-3 text-[11px] text-cream-2">{card.meta}</p>
-                <span className="mt-4 block h-1 w-12 rounded-full bg-clay/70" />
+                <p className="mono mt-3 text-[11px] text-ink-2">{card.meta}</p>
+                <span className="mt-4 block h-1 w-12 rounded-full bg-cobalt/70" />
               </div>
             </article>
           ))}
@@ -149,9 +149,9 @@ export default function LandingPage() {
           >
             <div className="drift" style={{ animationDelay: "2100ms" }}>
               <p className="mono text-[10px] uppercase tracking-[0.18em] text-good">answer</p>
-              <p className="mt-2 text-[13px] leading-relaxed text-cream-2">
+              <p className="mt-2 text-[13px] leading-relaxed text-ink-2">
                 Hot rows stay in memory so the fanout stays cheap
-                <span className="mono mx-0.5 rounded bg-clay/20 px-1 text-[11px] text-clay-soft">
+                <span className="mono mx-0.5 rounded bg-cobalt/20 px-1 text-[11px] text-cobalt-soft">
                   [1]
                 </span>
                 .
@@ -164,10 +164,10 @@ export default function LandingPage() {
       <section id="how" className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-28">
         <div className="grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step) => (
-            <div key={step.n} className="bg-ink p-7">
-              <p className="mono text-[11px] tracking-[0.22em] text-clay">{step.n}</p>
+            <div key={step.n} className="bg-panel p-7">
+              <p className="mono text-[11px] tracking-[0.22em] text-cobalt">{step.n}</p>
               <h3 className="mt-4 text-lg leading-tight">{step.title}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-cream-2">{step.body}</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-2">{step.body}</p>
             </div>
           ))}
         </div>

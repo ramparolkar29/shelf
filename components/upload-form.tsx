@@ -63,7 +63,7 @@ export default function UploadForm({ workspaceId }: { workspaceId: string }) {
         if (file) void send(file);
       }}
       className={`rounded-2xl border border-dashed p-6 transition-colors ${
-        dragging ? "border-clay bg-clay/10" : "border-line bg-ink/60"
+        dragging ? "border-cobalt bg-cobalt/10" : "border-line bg-panel/60"
       }`}
     >
       <input
@@ -81,7 +81,7 @@ export default function UploadForm({ workspaceId }: { workspaceId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="mono text-[11px] uppercase tracking-[0.22em] text-muted">Add documents</p>
-          <p className="mt-2 text-sm leading-relaxed text-cream-2">
+          <p className="mt-2 text-sm leading-relaxed text-ink-2">
             Drop a file here, or pick one. PDF, TXT, MD and DOCX — up to 6 MB each.
           </p>
         </div>
@@ -89,21 +89,21 @@ export default function UploadForm({ workspaceId }: { workspaceId: string }) {
           type="button"
           disabled={busy}
           onClick={() => inputRef.current?.click()}
-          className="rounded-xl border border-line px-5 py-3 text-sm font-medium text-cream transition-colors hover:border-clay hover:text-clay-soft disabled:cursor-wait disabled:opacity-60"
+          className="rounded-xl border border-line px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-cobalt hover:text-cobalt-soft disabled:cursor-wait disabled:opacity-60"
         >
           {busy ? "Indexing…" : "Choose a file"}
         </button>
       </div>
 
       {busy ? (
-        <p className="mono mt-4 text-[11px] tracking-[0.18em] text-clay-soft uppercase breathe">
+        <p className="mono mt-4 text-[11px] tracking-[0.18em] text-cobalt-soft uppercase breathe">
           reading · chunking · embedding
         </p>
       ) : null}
 
       {phase === "done" ? <p className="mt-4 text-sm text-good">{message}</p> : null}
       {phase === "error" ? (
-        <p role="alert" className="mt-4 text-sm leading-relaxed text-clay-soft">
+        <p role="alert" className="mt-4 text-sm leading-relaxed text-cobalt-soft">
           {message}
         </p>
       ) : null}

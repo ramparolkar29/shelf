@@ -127,13 +127,13 @@ export default function ChatPanel({
     <div className="glass rise flex h-full max-h-[74vh] w-full max-w-[420px] flex-col rounded-3xl">
       <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
         <div className="min-w-0">
-          <p className="mono text-[10px] uppercase tracking-[0.22em] text-clay">Ask this shelf</p>
+          <p className="mono text-[10px] uppercase tracking-[0.22em] text-cobalt">Ask this shelf</p>
           {conversations.length > 0 || activeConversation ? (
             <select
               aria-label="Pick a past conversation"
               value={activeConversation ?? ""}
               onChange={(event) => void switchConversation(event.target.value)}
-              className="mono mt-1 max-w-[220px] truncate rounded-lg border border-line bg-ink-2 px-2 py-1 text-[11px] text-cream-2 outline-none focus:border-clay"
+              className="mono mt-1 max-w-[220px] truncate rounded-lg border border-line bg-well px-2 py-1 text-[11px] text-ink-2 outline-none focus:border-cobalt"
             >
               <option value="">new question</option>
               {conversations.map((conversation) => (
@@ -148,7 +148,7 @@ export default function ChatPanel({
           type="button"
           onClick={onClose}
           aria-label="Close the chat panel"
-          className="mono rounded-full border border-line px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-muted transition-colors hover:border-clay hover:text-clay-soft"
+          className="mono rounded-full border border-line px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-muted transition-colors hover:border-cobalt hover:text-cobalt-soft"
         >
           esc
         </button>
@@ -163,7 +163,7 @@ export default function ChatPanel({
       >
         {empty ? (
           <div>
-            <p className="text-sm leading-relaxed text-cream-2">
+            <p className="text-sm leading-relaxed text-ink-2">
               Questions search every document on this shelf at once. Answers only speak from what
               was uploaded — each claim carries the number of the passage it came from.
             </p>
@@ -174,7 +174,7 @@ export default function ChatPanel({
                     key={suggestion}
                     type="button"
                     onClick={() => void submit(suggestion)}
-                    className="rounded-xl border border-line bg-ink-2/70 px-4 py-2.5 text-left text-sm text-cream-2 transition-colors hover:border-clay/60 hover:text-cream"
+                    className="rounded-xl border border-line bg-well/70 px-4 py-2.5 text-left text-sm text-ink-2 transition-colors hover:border-cobalt/60 hover:text-ink"
                   >
                     {suggestion}
                   </button>
@@ -190,7 +190,7 @@ export default function ChatPanel({
             return (
               <p
                 key={key}
-                className="ml-auto max-w-[92%] rounded-2xl rounded-br-md bg-clay px-4 py-2.5 text-sm leading-relaxed text-stage"
+                className="ml-auto max-w-[92%] rounded-2xl rounded-br-md bg-cobalt px-4 py-2.5 text-sm leading-relaxed text-paper"
               >
                 {message.content}
               </p>
@@ -200,8 +200,8 @@ export default function ChatPanel({
           if (!message.content) {
             return (
               <div key={key} className="space-y-2" aria-hidden>
-                <div className="h-3 w-4/5 animate-pulse rounded bg-cream/15" />
-                <div className="h-3 w-3/5 animate-pulse rounded bg-cream/15" />
+                <div className="h-3 w-4/5 animate-pulse rounded bg-ink/15" />
+                <div className="h-3 w-3/5 animate-pulse rounded bg-ink/15" />
                 <p className="mono pt-1 text-[10px] uppercase tracking-[0.18em] text-muted breathe">
                   searching the shelf
                 </p>
@@ -213,7 +213,7 @@ export default function ChatPanel({
             return (
               <div
                 key={key}
-                className="rounded-2xl border border-line bg-ink-2/80 px-4 py-3.5 text-sm leading-relaxed text-cream-2"
+                className="rounded-2xl border border-line bg-well/80 px-4 py-3.5 text-sm leading-relaxed text-ink-2"
               >
                 {message.content}
               </div>
@@ -221,7 +221,7 @@ export default function ChatPanel({
           }
 
           return (
-            <div key={key} className="text-sm leading-[1.75] text-cream">
+            <div key={key} className="text-sm leading-[1.75] text-ink">
               {splitCitations(message.content).map((run, runIndex) => {
                 const runKey = `${key}r${runIndex}`;
                 if (run.marker === null) return <span key={runKey}>{run.text}</span>;
@@ -250,13 +250,13 @@ export default function ChatPanel({
         {phase === "error" && error ? (
           <div
             role="alert"
-            className="rounded-2xl border border-clay/40 bg-clay/10 px-4 py-3 text-sm leading-relaxed text-clay-soft"
+            className="rounded-2xl border border-cobalt/40 bg-cobalt/10 px-4 py-3 text-sm leading-relaxed text-cobalt-soft"
           >
             {error}
             <button
               type="button"
               onClick={() => void submit(lastQuestionRef.current)}
-              className="mono mt-2 block text-[10px] uppercase tracking-[0.18em] underline underline-offset-4 hover:text-cream"
+              className="mono mt-2 block text-[10px] uppercase tracking-[0.18em] underline underline-offset-4 hover:text-ink"
             >
               try again
             </button>
@@ -285,12 +285,12 @@ export default function ChatPanel({
             maxLength={4000}
             autoFocus
             placeholder={phase === "sending" ? "Searching…" : "Ask across every file here…"}
-            className="max-h-28 flex-1 resize-none rounded-xl border border-line bg-ink-2 px-4 py-2.5 text-sm leading-relaxed text-cream outline-none transition-colors placeholder:text-muted/70 focus:border-clay"
+            className="max-h-28 flex-1 resize-none rounded-xl border border-line bg-well px-4 py-2.5 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-cobalt"
           />
           <button
             type="submit"
             disabled={phase === "sending" || question.trim().length === 0}
-            className="rounded-xl bg-clay px-4 py-3 text-sm font-medium text-stage transition-colors hover:bg-clay-soft disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl bg-cobalt px-4 py-3 text-sm font-medium text-paper transition-colors hover:bg-cobalt-soft disabled:cursor-not-allowed disabled:opacity-50"
           >
             Ask
           </button>

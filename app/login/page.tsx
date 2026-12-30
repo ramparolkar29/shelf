@@ -14,23 +14,23 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center px-6 py-16">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 opacity-70 [background:radial-gradient(60%_45%_at_18%_20%,rgba(224,97,62,0.16),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10 opacity-70 [background:radial-gradient(60%_45%_at_18%_20%,rgba(5,48,199,0.09),transparent_70%)]"
       />
 
       <Link
         href="/"
-        className="mono absolute top-8 left-6 text-[11px] uppercase tracking-[0.22em] text-muted transition-colors hover:text-cream"
+        className="mono absolute top-8 left-6 text-[11px] uppercase tracking-[0.22em] text-muted transition-colors hover:text-ink"
       >
         ← shelf
       </Link>
 
       <div className="rise grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div>
-          <p className="mono text-[11px] uppercase tracking-[0.22em] text-clay">Step 01 / 04</p>
+          <p className="mono text-[11px] uppercase tracking-[0.22em] text-cobalt">Step 01 / 04</p>
           <h1 className="mt-5 text-4xl leading-[1.06] tracking-tight sm:text-5xl">
             One click with Google, or step in as a guest.
           </h1>
-          <p className="mt-6 max-w-md leading-relaxed text-cream-2">
+          <p className="mt-6 max-w-md leading-relaxed text-ink-2">
             Documents, chunks and chats are stored per account and never shared. Nothing leaves your
             own Supabase project except the text sent to the embedding and answer models.
           </p>
@@ -55,7 +55,7 @@ async function LoginPanel({ searchParams }: { searchParams: Promise<Record<strin
   return (
     <>
       {failed ? (
-        <p className="mb-6 rounded-xl border border-clay/40 bg-clay/10 px-4 py-3 text-sm leading-relaxed text-clay-soft">
+        <p className="mb-6 rounded-xl border border-cobalt/40 bg-cobalt/10 px-4 py-3 text-sm leading-relaxed text-cobalt-soft">
           That sign-in didn&apos;t complete. Try again below.
         </p>
       ) : null}

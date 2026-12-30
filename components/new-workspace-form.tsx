@@ -21,18 +21,18 @@ export default function NewWorkspaceForm() {
           maxLength={80}
           placeholder="operating-systems, unit-2"
           autoComplete="off"
-          className="mt-2 w-full rounded-xl border border-line bg-ink-2 px-4 py-3 text-cream outline-none transition-colors placeholder:text-muted/70 focus:border-clay"
+          className="mt-2 w-full rounded-xl border border-line bg-well px-4 py-3 text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-cobalt"
         />
       </div>
       <button
         type="submit"
         disabled={pending}
-        className="rounded-xl bg-clay px-5 py-3 font-medium text-stage transition-colors hover:bg-clay-soft disabled:cursor-wait disabled:opacity-60"
+        className="rounded-xl bg-cobalt px-5 py-3 font-medium text-paper transition-colors hover:bg-cobalt-soft disabled:cursor-wait disabled:opacity-60"
       >
         {pending ? "Creating…" : "Create"}
       </button>
       {state.error ? (
-        <p role="alert" className="text-sm text-clay-soft sm:w-full">
+        <p role="alert" className="text-sm text-cobalt-soft sm:w-full">
           {state.error}
         </p>
       ) : null}

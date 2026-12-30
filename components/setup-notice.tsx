@@ -14,22 +14,22 @@ export default function SetupNotice({ className = "" }: { className?: string }) 
       role="status"
       aria-live="polite"
     >
-      <p className="mono text-[11px] uppercase tracking-[0.22em] text-clay">Setup incomplete</p>
-      <p className="mt-3 max-w-xl leading-relaxed text-cream-2">
+      <p className="mono text-[11px] uppercase tracking-[0.22em] text-cobalt">Setup incomplete</p>
+      <p className="mt-3 max-w-xl leading-relaxed text-ink-2">
         shelf is running without its backend, so uploading and asking are blocked. Add these to
-        <span className="mono text-cream"> .env.local </span>
+        <span className="mono text-ink"> .env.local </span>
         and restart the server:
       </p>
       <ul className="mt-4 space-y-1.5">
         {missing.map((name) => (
-          <li key={name} className="mono text-sm text-cream">
+          <li key={name} className="mono text-sm text-ink">
             {name}
           </li>
         ))}
       </ul>
       <p className="mt-4 text-sm leading-relaxed text-muted">
         Values are never printed anywhere in the app. If the tables are missing too, run
-        <span className="mono text-cream"> supabase/schema.sql </span>
+        <span className="mono text-ink"> supabase/schema.sql </span>
         in the Supabase SQL editor.
       </p>
     </section>

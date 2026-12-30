@@ -19,9 +19,8 @@ export type SceneDocument = {
   chunkCount: number;
 };
 
-const STAGE = 0x100e09;
-const CLAY = 0xe0613e;
-const CREAM = 0xf7f2e8;
+const PAPER = 0xedece6;
+const MARIGOLD = 0xf09713;
 
 /** Draws one document card onto a canvas that becomes the plane's texture. */
 function paintCard(doc: SceneDocument): HTMLCanvasElement {
@@ -44,29 +43,29 @@ function paintCard(doc: SceneDocument): HTMLCanvasElement {
     ctx.closePath();
   };
 
-  ctx.fillStyle = "#1f1c14";
+  ctx.fillStyle = "#fbfaf5";
   round(0, 0, width, height, 28);
   ctx.fill();
-  ctx.strokeStyle = "rgba(247, 242, 232, 0.16)";
+  ctx.strokeStyle = "rgba(30, 28, 23, 0.14)";
   ctx.lineWidth = 2;
   round(1, 1, width - 2, height - 2, 28);
   ctx.stroke();
 
-  ctx.fillStyle = "#8c8577";
+  ctx.fillStyle = "#6f6a5b";
   ctx.font = "500 20px 'JetBrains Mono', ui-monospace, monospace";
   ctx.fillText(face.kind.toUpperCase(), 40, 66);
 
-  ctx.fillStyle = "#f7f2e8";
+  ctx.fillStyle = "#1e1c17";
   ctx.font = "600 34px 'Space Grotesk', system-ui, sans-serif";
   wrapLines(face.title, 24, 2).forEach((line, i) => {
     ctx.fillText(line, 40, 138 + i * 44);
   });
 
-  ctx.fillStyle = "#cfc7b8";
+  ctx.fillStyle = "#5f5a4c";
   ctx.font = "400 22px 'JetBrains Mono', ui-monospace, monospace";
   ctx.fillText(face.meta, 40, 238);
 
-  ctx.fillStyle = "#e0613e";
+  ctx.fillStyle = "#0530c7";
   round(40, height - 62, 96, 10, 5);
   ctx.fill();
 
@@ -125,18 +124,18 @@ export default function ShelfScene({
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(STAGE, 9, 26);
+    scene.fog = new THREE.Fog(PAPER, 9, 26);
 
     const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 100);
 
-    scene.add(new THREE.AmbientLight(CREAM, 0.55));
-    const warm = new THREE.PointLight(CLAY, 34, 26, 2);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const warm = new THREE.PointLight(MARIGOLD, 30, 26, 2);
     warm.position.set(-4.5, 3.5, 5);
     scene.add(warm);
-    const fill = new THREE.PointLight(0xffe9d2, 20, 30, 2);
+    const fill = new THREE.PointLight(0xfff6e6, 22, 30, 2);
     fill.position.set(5, 2, 6.5);
     scene.add(fill);
-    const rim = new THREE.DirectionalLight(CREAM, 0.5);
+    const rim = new THREE.DirectionalLight(0xa9b6ff, 0.45);
     rim.position.set(0, 6, -6);
     scene.add(rim);
 

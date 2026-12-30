@@ -44,7 +44,7 @@ export default function ShelfSceneShell({
 
   if (documents.length === 0) {
     return (
-      <div className="flex h-[40vh] min-h-[300px] items-center justify-center rounded-3xl border border-line bg-ink/40">
+      <div className="flex h-[40vh] min-h-[300px] items-center justify-center rounded-3xl border border-line bg-panel/40">
         <p className="mono max-w-sm text-center text-[11px] uppercase leading-relaxed tracking-[0.18em] text-muted">
           The shelf stands empty. Uploaded documents appear here as cards you can click.
         </p>
@@ -80,7 +80,7 @@ export default function ShelfSceneShell({
           ref={askButtonRef}
           type="button"
           onClick={() => setChatOpen(true)}
-          className="pointer-events-auto rounded-full border border-clay/50 bg-clay/90 px-6 py-3 text-sm font-medium text-stage shadow-[0_18px_50px_-12px_rgba(224,97,62,0.55)] transition-transform hover:scale-[1.04] hover:bg-clay-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+          className="pointer-events-auto rounded-full border border-cobalt/50 bg-cobalt/90 px-6 py-3 text-sm font-medium text-paper shadow-[0_18px_50px_-12px_rgba(5,48,199,0.40)] transition-transform hover:scale-[1.04] hover:bg-cobalt-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
         >
           Ask this shelf
         </button>
