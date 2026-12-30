@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import DocumentList from "@/components/document-list";
 import SetupNotice from "@/components/setup-notice";
+import ShelfSceneShell from "@/components/shelf-scene-shell";
 import UploadForm from "@/components/upload-form";
 import { isSupabaseConfigured } from "@/lib/env";
 import { countConversations, getWorkspace, listDocuments } from "@/lib/library";
@@ -65,9 +66,20 @@ async function Shelf({ params }: { params: Promise<{ workspaceId: string }> }) {
         </div>
       </header>
 
-      <div className="mt-10 space-y-6">
+      <div className="mt-10 space-y-8">
         <UploadForm workspaceId={workspaceId} />
-        <DocumentList documents={documents} workspaceId={workspaceId} />
+        <ShelfSceneShell documents={documents} />
+        <section aria-labelledby="document-index">
+          <h2
+            id="document-index"
+            className="mono text-[11px] uppercase tracking-[0.22em] text-muted"
+          >
+            In this shelf
+          </h2>
+          <div className="mt-4">
+            <DocumentList documents={documents} workspaceId={workspaceId} />
+          </div>
+        </section>
       </div>
 
       {documents.length === 0 ? (

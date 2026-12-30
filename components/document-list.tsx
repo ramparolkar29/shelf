@@ -12,8 +12,8 @@ function meta(doc: DocumentRow): string {
 }
 
 /**
- * Plain DOM cards. They are the keyboard path to every document and the
- * reduced-motion fallback that the 3D scene in ShelfScene mirrors.
+ * Plain DOM rows. They are the keyboard path to every document and the
+ * reduced-motion fallback that the 3D scene above mirrors.
  */
 export default function DocumentList({
   documents,
@@ -24,9 +24,9 @@ export default function DocumentList({
 }) {
   if (documents.length === 0) {
     return (
-      <div className="rounded-2xl border border-line px-6 py-10 text-center">
+      <div className="rounded-2xl border border-line px-6 py-8 text-center">
         <p className="mono text-[11px] uppercase tracking-[0.22em] text-muted">Nothing here yet</p>
-        <p className="mx-auto mt-3 max-w-md leading-relaxed text-cream-2">
+        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-cream-2">
           This shelf is empty, so any question returns the honest answer. Upload a PDF, a note file
           or a DOCX above and it becomes searchable in one pass.
         </p>
@@ -35,30 +35,32 @@ export default function DocumentList({
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink">
       {documents.map((doc) => (
         <li
           key={doc.id}
           id={`doc-${doc.id}`}
           data-document-id={doc.id}
-          className="scroll-mt-24 rounded-2xl border border-line bg-ink p-5 transition-colors hover:border-clay/60"
+          className="scroll-mt-24 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 transition-colors hover:bg-ink-2"
         >
-          <div className="flex items-start justify-between gap-3">
-            <p className="mono text-[10px] uppercase tracking-[0.18em] text-clay">{doc.kind}</p>
-            <form action={removeDocument}>
-              <input type="hidden" name="id" value={doc.id} />
-              <input type="hidden" name="workspaceId" value={workspaceId} />
-              <button
-                type="submit"
-                aria-label={`Remove ${doc.title} from this workspace`}
-                className="mono text-[10px] uppercase tracking-[0.18em] text-muted transition-colors hover:text-clay-soft"
-              >
-                remove
-              </button>
-            </form>
-          </div>
-          <h3 className="mt-3 text-[15px] leading-snug break-words text-cream">{doc.title}</h3>
-          <p className="mono mt-3 text-[11px] text-muted">{meta(doc)}</p>
+          <span className="mono w-12 shrink-0 text-[10px] uppercase tracking-[0.18em] text-clay">
+            {doc.kind}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-[15px] text-cream" title={doc.fileName}>
+            {doc.title}
+          </span>
+          <span className="mono shrink-0 text-[11px] text-muted">{meta(doc)}</span>
+          <form action={removeDocument} className="shrink-0">
+            <input type="hidden" name="id" value={doc.id} />
+            <input type="hidden" name="workspaceId" value={workspaceId} />
+            <button
+              type="submit"
+              aria-label={`Remove ${doc.title} from this workspace`}
+              className="mono text-[10px] uppercase tracking-[0.18em] text-muted transition-colors hover:text-clay-soft"
+            >
+              remove
+            </button>
+          </form>
         </li>
       ))}
     </ul>
