@@ -1,0 +1,65 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import AuthForm from "@/components/auth-form";
+import SetupNotice from "@/components/setup-notice";
+import { safeNext } from "@/lib/url";
+
+export const metadata: Metadata = {
+  title: "Log in — shelf",
+};
+
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
+  return (
+    <main className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center px-6 py-16">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 opacity-70 [background:radial-gradient(60%_45%_at_18%_20%,rgba(224,97,62,0.16),transparent_70%)]"
+      />
+
+      <Link
+        href="/"
+        className="mono absolute top-8 left-6 text-[11px] uppercase tracking-[0.22em] text-muted transition-colors hover:text-cream"
+      >
+        ← shelf
+      </Link>
+
+      <div className="rise grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+        <div>
+          <p className="mono text-[11px] uppercase tracking-[0.22em] text-clay">Step 01 / 04</p>
+          <h1 className="mt-5 text-4xl leading-[1.06] tracking-tight sm:text-5xl">
+            One address, one link, then your shelf is yours.
+          </h1>
+          <p className="mt-6 max-w-md leading-relaxed text-cream-2">
+            Documents, chunks and chats are stored per account and never shared. Nothing leaves your
+            own Supabase project except the text sent to the embedding and answer models.
+          </p>
+        </div>
+
+        <div className="glass rounded-3xl p-7">
+          <Suspense fallback={<div className="min-h-[190px]" aria-hidden />}>
+            <LoginPanel searchParams={searchParams} />
+          </Suspense>
+        </div>
+      </div>
+
+      <SetupNotice className="mt-12 max-w-xl" />
+    </main>
+  );
+}
+
+async function LoginPanel({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const staleLink = params.error === "link";
+
+  return (
+    <>
+      {staleLink ? (
+        <p className="mb-6 rounded-xl border border-clay/40 bg-clay/10 px-4 py-3 text-sm leading-relaxed text-clay-soft">
+          That sign-in link had expired or was already used. Request a fresh one below.
+        </p>
+      ) : null}
+      <AuthForm next={safeNext(params.next)} />
+    </>
+  );
+}

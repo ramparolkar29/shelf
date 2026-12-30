@@ -32,10 +32,18 @@ function ok(value: number[]) {
   } as Response;
 }
 
-function recorder(response: (body: any) => Response) {
-  const calls: { url: string; body: any }[] = [];
+type BatchRequest = {
+  model?: string;
+  content?: { parts?: { text?: string }[] };
+  embedContentConfig?: Record<string, string | number | boolean | undefined>;
+};
+
+type BatchBody = { requests: BatchRequest[] };
+
+function recorder(response: (body: BatchBody) => Response) {
+  const calls: { url: string; body: BatchBody }[] = [];
   const impl = (async (url: unknown, init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body));
+    const body = JSON.parse(String(init?.body)) as BatchBody;
     calls.push({ url: String(url), body });
     return response(body);
   }) as unknown as typeof fetch;
@@ -57,8 +65,8 @@ describe("embedTexts", () => {
     await embedTexts(["hello"], "document", { title: "notes.pdf", fetchImpl: impl });
 
     const request = calls[0].body.requests[0];
-    expect(request.embedContentConfig.outputDimensionality).toBe(768);
-    expect(request.embedContentConfig.autoTruncate).toBe(true);
+    expect(request.embedContentConfig?.outputDimensionality).toBe(768);
+    expect(request.embedContentConfig?.autoTruncate).toBe(true);
   });
 
   it("posts to the batch embedding endpoint for the configured model", async () => {
@@ -79,24 +87,26 @@ describe("embedTexts", () => {
   it("marks documents for retrieval with a title and queries without one", async () => {
     const doc = recorder(() => ok(Array.from({ length: 768 }, () => 0.1)));
     await embedTexts(["text"], "document", { title: "chapter.pdf", fetchImpl: doc.impl });
-    expect(doc.calls[0].body.requests[0].embedContentConfig.taskType).toBe("RETRIEVAL_DOCUMENT");
-    expect(doc.calls[0].body.requests[0].embedContentConfig.title).toBe("chapter.pdf");
+    expect(doc.calls[0].body.requests[0].embedContentConfig?.taskType).toBe("RETRIEVAL_DOCUMENT");
+    expect(doc.calls[0].body.requests[0].embedContentConfig?.title).toBe("chapter.pdf");
 
     const query = recorder(() => ok(Array.from({ length: 768 }, () => 0.1)));
     await embedTexts(["what is a btree"], "query", { fetchImpl: query.impl });
-    expect(query.calls[0].body.requests[0].embedContentConfig.taskType).toBe("RETRIEVAL_QUERY");
-    expect(query.calls[0].body.requests[0].embedContentConfig.title).toBeUndefined();
+    expect(query.calls[0].body.requests[0].embedContentConfig?.taskType).toBe("RETRIEVAL_QUERY");
+    expect(query.calls[0].body.requests[0].embedContentConfig?.title).toBeUndefined();
   });
 
   it("keeps results in input order across batches", async () => {
     const texts = Array.from({ length: 200 }, (_, i) => `chunk ${i}`);
     const impl = (async (_url: unknown, init?: RequestInit) => {
-      const body = JSON.parse(String(init?.body));
+      const body = JSON.parse(String(init?.body)) as BatchBody;
       return {
         ok: true,
         status: 200,
         json: async () => ({
-          embeddings: body.requests.map((r: any) => ({ values: full(String(r.content.parts[0].text).length) })),
+          embeddings: body.requests.map((r) => ({
+            values: full(String(r.content?.parts?.[0]?.text ?? "").length),
+          })),
         }),
         text: async () => "",
       } as Response;

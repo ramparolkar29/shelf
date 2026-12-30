@@ -3,17 +3,12 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/env";
+import { safeNext } from "@/lib/url";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; sent?: boolean };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-/** Only same-site absolute paths, so `?next=//evil.test` cannot be followed. */
-export function safeNext(value: unknown, fallback = "/app"): string {
-  const next = typeof value === "string" ? value : "";
-  return next.startsWith("/") && !next.startsWith("//") ? next : fallback;
-}
 
 function friendly(message: string): string {
   const m = message.toLowerCase();

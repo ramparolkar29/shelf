@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { answerQuestion, retrieve, type HistoryTurn } from "@/lib/answer";
 import { EmbeddingError } from "@/lib/embed";
 
-export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const UUID_RE = /^[0-9a-f-]{36}$/i;

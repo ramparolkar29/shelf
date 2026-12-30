@@ -20,7 +20,6 @@ export const CHARS_PER_PAGE = 3000;
 export function normaliseText(raw: string): string {
   return raw
     .replace(/\r\n?/g, "\n")
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .replace(/\u00a0/g, " ")
     .replace(/[ \t]+/g, " ")

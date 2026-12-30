@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { safeNext } from "@/app/actions/auth";
+import { safeNext } from "@/lib/url";
 
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);

@@ -4,7 +4,6 @@ import { accepts } from "@/lib/parse";
 import { ingestDocument, EmptyFileError, NoTextError, UnsupportedFileError, EmbeddingError } from "@/lib/ingest";
 import { createClient } from "@/lib/supabase/server";
 
-export const runtime = "nodejs";
 export const maxDuration = 60;
 
 function setupGuard() {

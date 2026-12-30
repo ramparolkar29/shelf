@@ -41,7 +41,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && (path === "/login" || path === "/signup")) {
+  if (user && path === "/login") {
     const url = request.nextUrl.clone();
     url.pathname = "/app";
     url.search = "";
@@ -52,5 +52,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/app/:path*", "/login", "/signup"],
+  // One OTP flow covers signing up and signing in, so there is no /signup route.
+  matcher: ["/app/:path*", "/login"],
 };
