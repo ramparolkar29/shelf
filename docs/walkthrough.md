@@ -35,7 +35,7 @@ ask   → embed the question → match_chunks RPC (top 8, floor 0.24)
 | Supabase Postgres + pgvector | One SQL file, storage + auth + vectors in one place | move vectors out → you own sync + backup |
 | 768-dim embeddings | pgvector HNSW index caps at **2,000 dims**; Gemini's native 3072 is unusable there | raise dims past 2000 → index build fails; change dims → **wipe `shelf_chunks` and re-ingest everything** |
 | 1,200-char chunks with 200 overlap | Whole ideas fit; overlap stops answers cutting at boundaries | much bigger → citations point at vague walls; much smaller → context shatters |
-| Email OTP login | Real accounts, no password to store | disable Email provider → nobody can sign in |
+| Email-free login: Google OAuth + guest | No SMTP to run, no sender email shown to users, no OTP delays | disable the Google provider → only guest sessions remain |
 | Anon key only + RLS | `auth.uid()` on every table; the service-role key is never in the app | use service role in the browser → anyone can read all data |
 | Real three.js scene (not CSS 3D) | Camera drift, depth fog, real perspective | drop it → the demo loses its hook |
 | citations-or-nothing prompt | Grounding is the product | soften the prompt → hallucinated answers with fake sources |
@@ -81,7 +81,7 @@ Supabase once: run `supabase/schema.sql` in the SQL editor; enable the Email pro
 - **"Can it answer from the open internet?"** — No. It answers only from uploaded documents; with no match it says so.
 - **"How do I know the answer is real?"** — Every claim carries `[n]`; clicking it shows the source passage and match score. Invented markers are stripped server-side.
 - **"What if two documents disagree?"** — Ask it: the prompt is told to compare and cite both sides.
-- **"Is it multi-user?"** — Accounts via email OTP; every table is RLS-scoped to `auth.uid()`. No sharing yet — workspaces are per account.
+- **"Is it multi-user?"** — Accounts via one-click Google sign-in; every table is RLS-scoped to `auth.uid()`. Guests get a temporary session whose data isn't kept.
 - **"Why not just use ChatGPT with files?"** — Your docs stay in your database, citations point at your exact text, and nothing trains anything.
 - **"How big a file?"** — 6 MB per upload, 400 documents per account.
 - **"What happens without keys?"** — A setup screen names exactly what is missing. It never fakes a result.
@@ -89,7 +89,7 @@ Supabase once: run `supabase/schema.sql` in the SQL editor; enable the Email pro
 ## 8 · Demo script — what to click, in order
 
 1. Landing page: let the camera-drifting card cluster sit for a beat — the hook is the 3D shelf itself.
-2. Click **Open your shelf** → log in with the email OTP (the code arrives in the inbox).
+2. Click **Open your shelf** → **Continue with Google** (own account, data stays) — or **Try as guest** for a quick look.
 3. Create a workspace named for the demo topic (e.g. "Course notes").
 4. Upload one PDF by drag-drop; point at the card that appears on the shelf.
 5. Click **Ask this shelf** → type a question whose answer lives mid-document.
@@ -109,5 +109,5 @@ Supabase once: run `supabase/schema.sql` in the SQL editor; enable the Email pro
 ## 10 · Status
 
 - Build complete: 106 tests, typecheck, lint, production build, headless smoke — all green.
-- Pending your side: create the Supabase project, run `supabase/schema.sql`, add `.env.local` (see README).
+- Pending your side: create the Supabase project, run `supabase/schema.sql`, add `.env.local`, create the Google OAuth client and enable Anonymous sign-in (see README).
 - Live demo once keys are in: `http://localhost:3000` (or the Vercel URL after deploy).
