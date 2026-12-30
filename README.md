@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# shelf
 
-## Getting Started
+Chat with your own documents. Upload files into a workspace, ask one question
+across everything on the shelf, and get an answer that cites the exact passage
+it came from — or an honest "nothing on this shelf covers that". Documents
+float as cards in a three.js scene; clicking one opens a glass chat overlay.
 
-First, run the development server:
+Runs entirely on your own Supabase project and your own model key. No account
+is shared, no document leaves your infrastructure except as text sent to the
+embedding and answer APIs.
+
+## Status (verified vs pending-environment)
+
+| Area | State |
+| --- | --- |
+| Unit tests (106) | verified green |
+| Type check, eslint, production build | verified green |
+| Landing, login, app shell in a headless browser, zero console errors | verified |
+| 3D scene paints real pixels under headless WebGL (SwiftShader) | verified |
+| `npm audit --omit=dev` | 0 vulnerabilities |
+| Upload → parse → chunk → embed end-to-end | code + tests done; **needs a Supabase project to run** |
+| Email OTP sign-in end-to-end | code done; **needs Supabase env** |
+| Grounded answers with citations | code + unit tests done; **needs `AI_API_KEY`** |
+| Reduced-motion static frame of the scene | implemented; automated check skips until env exists |
+
+The smoke test (`npm run verify`) exercises the configured paths when env is
+present and reports the rest as honest skips — it never fakes a pass.
+
+## Setup
+
+### 1. Create the Supabase project
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. SQL Editor → paste the whole of `supabase/schema.sql` → Run. This creates
+   the `shelf_*` tables, RLS policies, the vector index and the
+   `match_chunks` search function.
+3. Authentication → Sign In / Providers → **Email**: enabled, with the
+   built-in email provider (OTP codes). No SMTP needed for a demo; add your
+   own SMTP for real inbox delivery.
+4. Authentication → URL Configuration → **Site URL**: `http://localhost:3000`
+   (add your Vercel URL next to it once deployed).
+
+### 2. Add `.env.local`
+
+| Variable | Where it comes from |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same page — the publishable anon key. Every row is protected by RLS scoped to `auth.uid()`; the service-role key is never used anywhere |
+| `AI_API_KEY` | Google AI Studio key (Gemini) or OpenAI key |
+| `AI_PROVIDER` | optional, `openai` to switch providers |
+| `AI_MODEL` | optional; defaults `gemini-2.5-flash` / `gpt-4o-mini` |
+| `EMBEDDING_MODEL` | optional; defaults `gemini-embedding-001` at 768 dims |
+
+Restart the server after editing. Missing values show a setup screen that
+names what is absent — values are never printed anywhere in the app.
+
+### 3. Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+# or the production build
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign in with any email and the OTP code Supabase sends. First upload indexes
+in seconds; then ask across the whole shelf.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Verify
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test           # 106 unit tests
+npm run build      # production bundle
+npm run verify     # headless smoke against a running `npm start` server
+```
 
-## Learn More
+The smoke test picks whichever Chromium it can find: `$SHELF_CHROME`, the
+local Playwright cache, or Edge.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy to Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Push this repo to GitHub, import it on Vercel.
+2. Add the same environment variables in Project → Settings → Environment
+   Variables.
+3. In Supabase → URL Configuration, add `https://<your-app>.vercel.app` to
+   Site URL / redirect list so the OTP email link returns to the right host.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How it works
 
-## Deploy on Vercel
+```
+upload → parse (pdf/txt-md/docx) → chunk (~1,200 chars, overlapping)
+      → Gemini embedding (768d) → Postgres + pgvector
+ask   → embed question → match_chunks RPC → top passages into the prompt
+      → grounded answer with [1][2] markers → stored conversation
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Answers without matching passages say so plainly instead of inventing one.

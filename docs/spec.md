@@ -1,6 +1,6 @@
 # shelf — design spec
 
-**Status:** approved brief (2026-12-28), build started 2026-12-30.
+**Status:** build complete 2026-12-30 — all gates green (106 tests, typecheck, lint, build, headless smoke); live end-to-end pending Supabase env + `AI_API_KEY`.
 **Repo:** `D:\personal\shelf`
 
 ## What it is
