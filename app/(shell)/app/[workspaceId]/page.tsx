@@ -7,7 +7,13 @@ import SetupNotice from "@/components/setup-notice";
 import ShelfSceneShell from "@/components/shelf-scene-shell";
 import UploadForm from "@/components/upload-form";
 import { isSupabaseConfigured } from "@/lib/env";
-import { countConversations, getWorkspace, listDocuments } from "@/lib/library";
+import {
+  countConversations,
+  getConversationMessages,
+  getWorkspace,
+  listConversations,
+  listDocuments,
+} from "@/lib/library";
 import { createClient, currentUserId } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -16,7 +22,10 @@ export const metadata: Metadata = {
 
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 
-export default function WorkspacePage({ params }: PageProps<"/app/[workspaceId]">) {
+export default function WorkspacePage({
+  params,
+  searchParams,
+}: PageProps<"/app/[workspaceId]">) {
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-10">
       <Link
@@ -26,15 +35,22 @@ export default function WorkspacePage({ params }: PageProps<"/app/[workspaceId]"
         ← all shelves
       </Link>
       <Suspense fallback={<ShelfSkeleton />}>
-        <Shelf params={params} />
+        <Shelf params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function Shelf({ params }: { params: Promise<{ workspaceId: string }> }) {
+async function Shelf({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ workspaceId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { workspaceId } = await params;
   if (!UUID_RE.test(workspaceId)) notFound();
+  const { c } = await searchParams;
 
   if (!isSupabaseConfigured()) return <SetupNotice className="mt-10 max-w-2xl" />;
 
@@ -45,10 +61,22 @@ async function Shelf({ params }: { params: Promise<{ workspaceId: string }> }) {
   const workspace = await getWorkspace(supabase, workspaceId);
   if (!workspace) notFound();
 
-  const [documents, chats] = await Promise.all([
+  const [documents, conversations, chats] = await Promise.all([
     listDocuments(supabase, workspaceId),
+    listConversations(supabase, workspaceId),
     countConversations(supabase, workspaceId),
   ]);
+
+  const requested = typeof c === "string" ? c : "";
+  const openConversation = conversations.find((conversation) => conversation.id === requested);
+  const initialMessages = openConversation
+    ? await getConversationMessages(supabase, openConversation.id)
+    : [];
+
+  const suggestions = [
+    ...documents.slice(0, 3).map((doc) => `Summarise ${doc.title}`),
+    ...(documents.length > 1 ? ["What do these documents disagree about?"] : []),
+  ];
 
   const chunks = documents.reduce((total, doc) => total + doc.chunkCount, 0);
   const pages = documents.reduce((total, doc) => total + doc.pageCount, 0);
@@ -68,7 +96,14 @@ async function Shelf({ params }: { params: Promise<{ workspaceId: string }> }) {
 
       <div className="mt-10 space-y-8">
         <UploadForm workspaceId={workspaceId} />
-        <ShelfSceneShell documents={documents} />
+        <ShelfSceneShell
+          workspaceId={workspaceId}
+          documents={documents}
+          conversations={conversations}
+          initialConversationId={openConversation ? openConversation.id : null}
+          initialMessages={initialMessages}
+          suggestions={suggestions}
+        />
         <section aria-labelledby="document-index">
           <h2
             id="document-index"

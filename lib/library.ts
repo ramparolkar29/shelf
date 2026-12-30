@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ChatMessage } from "@/lib/client/chat";
 import type { DocKind } from "@/lib/parse";
 
 export type DocumentRow = {
@@ -18,6 +19,11 @@ export type WorkspaceRow = {
   name: string;
   createdAt: string;
   documentCount: number;
+};
+
+export type ConversationRow = {
+  id: string;
+  title: string;
 };
 
 const KINDS: DocKind[] = ["pdf", "text", "docx"];
@@ -104,6 +110,55 @@ export async function countConversations(db: SupabaseClient, workspaceId: string
     .select("id", { count: "exact", head: true })
     .eq("workspace_id", workspaceId);
   return count ?? 0;
+}
+
+/** Recent conversations for the picker inside the chat panel. */
+export async function listConversations(
+  db: SupabaseClient,
+  workspaceId: string,
+): Promise<ConversationRow[]> {
+  const { data, error } = await db
+    .from("shelf_conversations")
+    .select("id, title")
+    .eq("workspace_id", workspaceId)
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error) {
+    console.error("[library] conversations failed", error.message);
+    return [];
+  }
+
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+    id: String(row.id),
+    title: String(row.title ?? "Conversation").slice(0, 60),
+  }));
+}
+
+/** Messages of one conversation, oldest first, for ?c= hydration. */
+export async function getConversationMessages(
+  db: SupabaseClient,
+  conversationId: string,
+): Promise<ChatMessage[]> {
+  const { data, error } = await db
+    .from("shelf_messages")
+    .select("role, content, citations")
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: true })
+    .limit(50);
+
+  if (error) {
+    console.error("[library] conversation messages failed", error.message);
+    return [];
+  }
+
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+    role: row.role === "assistant" ? ("assistant" as const) : ("user" as const),
+    content: String(row.content ?? ""),
+    citations: Array.isArray(row.citations)
+      ? (row.citations as ChatMessage["citations"])
+      : [],
+  }));
 }
 
 export function humanizeDate(iso: string): string {

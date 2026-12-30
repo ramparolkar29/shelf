@@ -8,6 +8,60 @@ export const maxDuration = 60;
 
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 
+/** Restores one past conversation so a shared ?c= link keeps working. */
+export async function GET(request: NextRequest) {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Storage is not set up yet. Add your Supabase keys to .env.local and restart." },
+      { status: 503 },
+    );
+  }
+
+  const id = new URL(request.url).searchParams.get("conversationId") ?? "";
+  if (!UUID_RE.test(id)) {
+    return NextResponse.json({ error: "Unknown conversation." }, { status: 400 });
+  }
+
+  let supabase: Awaited<ReturnType<typeof createClient>>;
+  let userId: string;
+  try {
+    supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Please log in again." }, { status: 401 });
+    userId = user.id;
+  } catch {
+    return NextResponse.json({ error: "Please log in again." }, { status: 401 });
+  }
+
+  const { data: conversation } = await supabase
+    .from("shelf_conversations")
+    .select("id")
+    .eq("id", id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!conversation) {
+    return NextResponse.json({ error: "That conversation no longer exists." }, { status: 404 });
+  }
+
+  const { data: rows } = await supabase
+    .from("shelf_messages")
+    .select("role, content, citations")
+    .eq("conversation_id", id)
+    .order("created_at", { ascending: true })
+    .limit(50);
+
+  return NextResponse.json({
+    conversationId: id,
+    messages: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
+      role: row.role === "assistant" ? "assistant" : "user",
+      content: String(row.content ?? ""),
+      citations: Array.isArray(row.citations) ? row.citations : [],
+    })),
+  });
+}
+
 export async function POST(request: NextRequest) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json(

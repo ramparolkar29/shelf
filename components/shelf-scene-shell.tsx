@@ -1,14 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import ChatPanel from "@/components/chat-panel";
 import ShelfScene, { type SceneDocument } from "@/components/shelf-scene";
+import type { ChatMessage } from "@/lib/client/chat";
 
 /**
- * Owns the selection state the scene and (later) the chat overlay share, and
- * gives keyboard users the same click targets the 3D canvas offers.
+ * The workspace stage: the 3D shelf, the floating "ask" affordance and the
+ * glass chat overlay share selection state here, so clicking a citation
+ * highlight can lean the matching card forward and scroll its row.
  */
-export default function ShelfSceneShell({ documents }: { documents: SceneDocument[] }) {
+export default function ShelfSceneShell({
+  workspaceId,
+  documents,
+  conversations,
+  initialConversationId,
+  initialMessages,
+  suggestions,
+}: {
+  workspaceId: string;
+  documents: SceneDocument[];
+  conversations: { id: string; title: string }[];
+  initialConversationId: string | null;
+  initialMessages: ChatMessage[];
+  suggestions: string[];
+}) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const askButtonRef = useRef<HTMLButtonElement>(null);
+
+  const closeChat = useCallback(() => {
+    setChatOpen(false);
+    askButtonRef.current?.focus();
+  }, []);
+
+  const focusCitation = useCallback((documentId: string) => {
+    setSelectedId(documentId);
+    document.getElementById(`doc-${documentId}`)?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+    });
+  }, []);
 
   if (documents.length === 0) {
     return (
@@ -20,8 +52,10 @@ export default function ShelfSceneShell({ documents }: { documents: SceneDocumen
     );
   }
 
+  const documentTitles = Object.fromEntries(documents.map((doc) => [doc.id, doc.title]));
+
   return (
-    <section aria-label="Documents on this shelf as cards">
+    <section aria-label="Documents on this shelf as cards" className="relative">
       <ShelfScene documents={documents} selectedId={selectedId} onSelect={setSelectedId} />
       <p className="mono mt-3 text-center text-[10px] uppercase tracking-[0.18em] text-muted">
         {selectedId
@@ -40,6 +74,32 @@ export default function ShelfSceneShell({ documents }: { documents: SceneDocumen
           </li>
         ))}
       </ul>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-16 z-10 flex justify-center">
+        <button
+          ref={askButtonRef}
+          type="button"
+          onClick={() => setChatOpen(true)}
+          className="pointer-events-auto rounded-full border border-clay/50 bg-clay/90 px-6 py-3 text-sm font-medium text-stage shadow-[0_18px_50px_-12px_rgba(224,97,62,0.55)] transition-transform hover:scale-[1.04] hover:bg-clay-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+        >
+          Ask this shelf
+        </button>
+      </div>
+
+      {chatOpen ? (
+        <div className="absolute right-3 top-3 z-20 w-[min(440px,calc(100%-1.5rem))]">
+          <ChatPanel
+            workspaceId={workspaceId}
+            conversationId={initialConversationId}
+            conversations={conversations}
+            initialMessages={initialMessages}
+            suggestions={suggestions}
+            documentTitles={documentTitles}
+            onClose={closeChat}
+            onCitationFocus={focusCitation}
+          />
+        </div>
+      ) : null}
     </section>
   );
 }
