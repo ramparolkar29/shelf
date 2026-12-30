@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import AuthForm from "@/components/auth-form";
+import AuthOptions from "@/components/auth-options";
 import SetupNotice from "@/components/setup-notice";
 import { safeNext } from "@/lib/url";
 
@@ -28,7 +28,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         <div>
           <p className="mono text-[11px] uppercase tracking-[0.22em] text-clay">Step 01 / 04</p>
           <h1 className="mt-5 text-4xl leading-[1.06] tracking-tight sm:text-5xl">
-            One address, one link, then your shelf is yours.
+            One click with Google, or step in as a guest.
           </h1>
           <p className="mt-6 max-w-md leading-relaxed text-cream-2">
             Documents, chunks and chats are stored per account and never shared. Nothing leaves your
@@ -50,16 +50,16 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
 
 async function LoginPanel({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
-  const staleLink = params.error === "link";
+  const failed = typeof params.error === "string" && params.error.length > 0;
 
   return (
     <>
-      {staleLink ? (
+      {failed ? (
         <p className="mb-6 rounded-xl border border-clay/40 bg-clay/10 px-4 py-3 text-sm leading-relaxed text-clay-soft">
-          That sign-in link had expired or was already used. Request a fresh one below.
+          That sign-in didn&apos;t complete. Try again below.
         </p>
       ) : null}
-      <AuthForm next={safeNext(params.next)} />
+      <AuthOptions next={safeNext(params.next)} />
     </>
   );
 }

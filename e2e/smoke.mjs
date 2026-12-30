@@ -76,18 +76,19 @@ try {
   }
 
   // 2. /login: with env absent the setup card explains what to do; with env
-  //    present the OTP form is there instead.
+  //    present the Google + guest options are there instead.
   {
     const { context, page } = await newPage(browser);
     await goto(page, "/login");
-    const emailInput = await page.locator('input[type="email"]').count();
+    const googleButton = await page.getByText("Continue with Google", { exact: false }).count();
+    const guestButton = await page.getByText("Try as guest", { exact: false }).count();
     const setupText = await page.getByText("Supabase", { exact: false }).count();
-    const ok = hasEnv ? emailInput > 0 : setupText > 0 || emailInput > 0;
+    const ok = hasEnv ? googleButton > 0 && guestButton > 0 : setupText > 0 || googleButton > 0;
     await page.screenshot({ path: new URL("./artifacts/login.png", import.meta.url).pathname.slice(1) });
     record(
       "login shows setup card when env absent",
       ok ? "pass" : "fail",
-      `email inputs: ${emailInput}, supabase mentions: ${setupText}`,
+      `google: ${googleButton}, guest: ${guestButton}, supabase mentions: ${setupText}`,
     );
     await context.close();
   }

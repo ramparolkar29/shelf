@@ -19,7 +19,8 @@ embedding and answer APIs.
 | 3D scene paints real pixels under headless WebGL (SwiftShader) | verified |
 | `npm audit --omit=dev` | 0 vulnerabilities |
 | Upload → parse → chunk → embed end-to-end | code + tests done; **needs a Supabase project to run** |
-| Email OTP sign-in end-to-end | code done; **needs Supabase env** |
+| Google OAuth sign-in end-to-end | code done; **needs the Google OAuth client** |
+| Guest (anonymous) sessions | code done; **needs Anonymous sign-in enabled** |
 | Grounded answers with citations | code + unit tests done; **needs `AI_API_KEY`** |
 | Reduced-motion static frame of the scene | implemented; automated check skips until env exists |
 
@@ -34,11 +35,21 @@ present and reports the rest as honest skips — it never fakes a pass.
 2. SQL Editor → paste the whole of `supabase/schema.sql` → Run. This creates
    the `shelf_*` tables, RLS policies, the vector index and the
    `match_chunks` search function.
-3. Authentication → Sign In / Providers → **Email**: enabled, with the
-   built-in email provider (OTP codes). No SMTP needed for a demo; add your
-   own SMTP for real inbox delivery.
-4. Authentication → URL Configuration → **Site URL**: `http://localhost:3000`
-   (add your Vercel URL next to it once deployed).
+3. Authentication → URL Configuration → **Site URL**: `http://localhost:3000`
+   (add your Vercel URL next to it once deployed). Add
+   `http://localhost:3000/auth/callback` to Redirect URLs.
+4. **Continue with Google** (primary sign-in):
+   - Google Cloud Console → create an OAuth client (Web application).
+     Authorized JavaScript origin: `http://localhost:3000`; Authorized
+     redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
+     (the dashboard's Google provider page shows this exact URL).
+   - Publish the OAuth app (Testing mode only allows listed test users).
+   - Paste the Client ID + Secret into Authentication → Providers → Google.
+5. **Try as guest** (fallback): enable Authentication → Providers →
+   **Anonymous sign-in**. Each guest gets a temporary session; nothing is
+   retained after sign-out.
+
+No SMTP or email-sending setup is needed anywhere.
 
 ### 2. Add `.env.local`
 
@@ -64,8 +75,8 @@ npm run build
 npm start
 ```
 
-Sign in with any email and the OTP code Supabase sends. First upload indexes
-in seconds; then ask across the whole shelf.
+Sign in with Google in one click — or open a guest session for a quick look.
+First upload indexes in seconds; then ask across the whole shelf.
 
 ### Verify
 

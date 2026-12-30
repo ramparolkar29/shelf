@@ -6,20 +6,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { safeNext } from "@/lib/url";
 import { createClient } from "@/lib/supabase/server";
 
-export type AuthState = { error?: string; sent?: boolean };
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-function friendly(message: string): string {
-  const m = message.toLowerCase();
-  if (m.includes("rate limit") || m.includes("too many"))
-    return "Too many codes sent. Wait a minute and try again.";
-  if (m.includes("invalid") || m.includes("unauthorized"))
-    return "That address was rejected by the auth service. Check it and try again.";
-  if (m.includes("fetch") || m.includes("network"))
-    return "Could not reach the auth service. Check your connection and try again.";
-  return "Something went wrong sending the code. Try again.";
-}
+export type AuthState = { error?: string };
 
 async function origin(): Promise<string> {
   const host = (await headers()).get("host") ?? "localhost:3000";
@@ -28,7 +15,13 @@ async function origin(): Promise<string> {
     : `https://${host}`;
 }
 
-export async function sendSignInCode(
+/**
+ * Real accounts through Google OAuth, or a throwaway guest session.
+ * Failures fail closed: the user sees a calm line, the server log keeps
+ * the precise reason. redirect() stays outside try/catch on purpose —
+ * it works by throwing, and must never be swallowed.
+ */
+export async function signInWithGoogle(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
@@ -36,27 +29,56 @@ export async function sendSignInCode(
     return { error: "Sign-in is not set up yet. Add your Supabase keys to .env.local first." };
   }
 
-  const email = String(formData.get("email") ?? "").trim();
-  if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address." };
+  const next = safeNext(formData.get("next"));
+  let authorizeUrl: string | null = null;
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
+    });
+    if (error) {
+      console.error("[auth] google sign-in failed", error.message);
+      return { error: "Google sign-in isn't available right now. Try again in a moment." };
+    }
+    authorizeUrl = data.url;
+  } catch (error) {
+    console.error("[auth] google sign-in failed", error instanceof Error ? error.message : error);
+    return { error: "Could not reach the auth service. Check your connection and try again." };
+  }
+
+  if (!authorizeUrl) {
+    return { error: "Google sign-in isn't available right now. Try again in a moment." };
+  }
+  redirect(authorizeUrl);
+}
+
+export async function signInAsGuest(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  if (!isSupabaseConfigured()) {
+    return { error: "Sign-in is not set up yet. Add your Supabase keys to .env.local first." };
+  }
 
   const next = safeNext(formData.get("next"));
 
   try {
     const supabase = await createClient();
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.toLowerCase(),
-      options: {
-        shouldCreateUser: true,
-        emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}`,
-      },
-    });
-    if (error) return { error: friendly(error.message) };
+    const { error } = await supabase.auth.signInAnonymously();
+    if (error) {
+      console.error("[auth] guest sign-in failed", error.message);
+      return { error: "Guest access isn't available right now. Continue with Google instead." };
+    }
   } catch (error) {
-    console.error("[auth] otp send failed", error instanceof Error ? error.message : error);
+    console.error("[auth] guest sign-in failed", error instanceof Error ? error.message : error);
     return { error: "Could not reach the auth service. Check your connection and try again." };
   }
 
-  return { sent: true };
+  redirect(next);
 }
 
 export async function signOut() {
