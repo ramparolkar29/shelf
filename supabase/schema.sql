@@ -51,7 +51,7 @@ create table if not exists public.shelf_documents (
   title text not null,
   file_name text not null,
   mime text not null default '',
-  kind text not null check (kind in ('pdf', 'text', 'docx')),
+  kind text not null check (kind in ('pdf', 'text', 'docx', 'pptx')),
   char_count int not null default 0,
   page_count int not null default 0,
   chunk_count int not null default 0,
@@ -76,6 +76,13 @@ create policy "shelf_documents_insert_own" on public.shelf_documents
 drop policy if exists "shelf_documents_delete_own" on public.shelf_documents;
 create policy "shelf_documents_delete_own" on public.shelf_documents
   for delete using (auth.uid() = user_id);
+
+-- v2: pptx support. create table if not exists never rewrites an existing
+-- check constraint, so re-running this file relaxes the stored one in place.
+alter table public.shelf_documents drop constraint if exists shelf_documents_kind_check;
+alter table public.shelf_documents
+  add constraint shelf_documents_kind_check
+  check (kind in ('pdf', 'text', 'docx', 'pptx'));
 
 -- ── Chunks ──────────────────────────────────────────────────
 -- 768 dimensions, not 3072: pgvector can only build an HNSW index on a

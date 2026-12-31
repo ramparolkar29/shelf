@@ -96,6 +96,7 @@ export function cardFace(doc: {
 }): CardFace {
   const meta: string[] = [];
   if (doc.kind === "pdf" && doc.pageCount > 0) meta.push(`${doc.pageCount}p`);
+  if (doc.kind === "pptx" && doc.pageCount > 0) meta.push(`${doc.pageCount} slides`);
   meta.push(`${doc.chunkCount} chunks`);
   return { kind: doc.kind, title: doc.title, meta: meta.join(" · ") };
 }

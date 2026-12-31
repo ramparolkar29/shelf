@@ -3,8 +3,9 @@ import { getDocumentProxy, extractText } from "unpdf";
 import mammoth from "mammoth";
 import { MIN_DOC_CHARS } from "@/lib/env";
 import { normaliseText } from "@/lib/chunk";
+import { extractPptxText } from "@/lib/pptx";
 
-export type DocKind = "pdf" | "text" | "docx";
+export type DocKind = "pdf" | "text" | "docx" | "pptx";
 
 export type ParsedDoc = {
   text: string;
@@ -21,7 +22,7 @@ export class EmptyFileError extends Error {
 
 export class UnsupportedFileError extends Error {
   constructor() {
-    super("Only PDF, TXT, MD and DOCX files can be added to a shelf.");
+    super("Only PDF, TXT, MD, DOCX and PPTX files can be added to a shelf.");
     this.name = "UnsupportedFileError";
   }
 }
@@ -41,12 +42,14 @@ const EXTENSIONS: Record<string, DocKind> = {
   md: "text",
   markdown: "text",
   docx: "docx",
+  pptx: "pptx",
 };
 
 const MIME_FOR_KIND: Record<DocKind, (mime: string) => boolean> = {
   pdf: (mime) => mime === "application/pdf",
   text: (mime) => mime.startsWith("text/") || mime === "application/json",
   docx: (mime) => mime.includes("word") || mime.includes("officedocument"),
+  pptx: (mime) => mime.includes("presentation") || mime.includes("officedocument"),
 };
 
 export function kindOf(fileName: string): DocKind | null {
@@ -89,6 +92,15 @@ export async function parseUpload(file: File): Promise<ParsedDoc> {
       buffer: Buffer.from(await file.arrayBuffer()),
     });
     return { kind, pageCount: 1, text: assertReadable(value ?? "") };
+  }
+
+  if (kind === "pptx") {
+    const deck = extractPptxText(new Uint8Array(await file.arrayBuffer()));
+    return {
+      kind,
+      pageCount: Math.max(1, deck.slideCount),
+      text: assertReadable(deck.slides.join("\n\n")),
+    };
   }
 
   return { kind, pageCount: 1, text: assertReadable(await file.text()) };

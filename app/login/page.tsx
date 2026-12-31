@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AuthOptions from "@/components/auth-options";
 import SetupNotice from "@/components/setup-notice";
+import ThemeToggle from "@/components/theme-toggle";
 import { safeNext } from "@/lib/url";
 
 export const metadata: Metadata = {
@@ -23,6 +24,10 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       >
         ← shelf
       </Link>
+
+      <div className="absolute top-8 right-6">
+        <ThemeToggle />
+      </div>
 
       <div className="rise grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div>

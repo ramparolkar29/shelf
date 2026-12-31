@@ -20,6 +20,7 @@ export type SceneDocument = {
 };
 
 const PAPER = 0xedece6;
+const DARK_PAPER = 0x161410;
 const MARIGOLD = 0xf09713;
 
 /** Draws one document card onto a canvas that becomes the plane's texture. */
@@ -124,7 +125,19 @@ export default function ShelfScene({
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(PAPER, 9, 26);
+    const fog = new THREE.Fog(PAPER, 9, 26);
+    scene.fog = fog;
+
+    // The renderer is transparent, so the page's grid shows through — only the
+    // fog needs to follow the theme when the toggle flips the document class.
+    const syncFogTheme = () => {
+      fog.color.set(
+        document.documentElement.classList.contains("dark") ? DARK_PAPER : PAPER,
+      );
+    };
+    syncFogTheme();
+    const themeObserver = new MutationObserver(syncFogTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 100);
 
@@ -245,6 +258,7 @@ export default function ShelfScene({
     return () => {
       renderer.setAnimationLoop(null);
       observer.disconnect();
+      themeObserver.disconnect();
       renderer.domElement.removeEventListener("pointermove", onMove);
       renderer.domElement.removeEventListener("click", onClick);
       for (const item of disposables) item.dispose();

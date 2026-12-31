@@ -19,7 +19,7 @@ citations. Reference for the capability: `github.com/Mintplex-Labs/anything-llm`
 | Store | Supabase Postgres + pgvector | One SQL file to run; embeddings live next to the text |
 | Embeddings | Gemini `gemini-embedding-001`, `outputDimensionality: 768` | pgvector `vector` caps at 2,000 dims for HNSW, so 3072 is unusable; 768 truncates safely |
 | Answers | Gemini (or OpenAI) via `AI_PROVIDER` / `AI_API_KEY` | Reuses his existing env contract |
-| File types | PDF, TXT, MD, DOCX | Three parsers, three distinct failure messages |
+| File types | PDF, TXT, MD, DOCX, PPTX | Four parsers, distinct failure messages |
 | Organisation | Workspaces | workspace → documents → chunks, workspace → conversations → messages |
 | Login | Supabase email OTP (magic-link, PKCE) | Real accounts, no passwords to remember |
 | UI | True 3D scene (three.js) | Documents float as cards, camera drifts, click a card → glass chat overlay |
@@ -40,7 +40,7 @@ browser
         │
         ▼
   lib/
-  ├─ parse.ts    pdf | text | docx → plain text
+  ├─ parse.ts    pdf | text | docx | pptx → plain text
   ├─ chunk.ts    text → overlapping chunks with page/char offsets
   ├─ embed.ts    batchEmbedContents, 768 dims, retry once
   ├─ retrieve.ts rpc match_chunks (cosine, top-k, RLS-scoped)

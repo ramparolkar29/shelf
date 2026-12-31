@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/actions/auth";
+import ThemeToggle from "@/components/theme-toggle";
 
 /**
  * Deliberately reads no cookies: the shell has to prerender, and proxy.ts keeps
@@ -17,14 +18,17 @@ export default function ShellLayout({ children }: { children: ReactNode }) {
               your documents
             </span>
           </Link>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="mono text-[11px] uppercase tracking-[0.2em] text-muted transition-colors hover:text-cobalt-soft"
-            >
-              Sign out
-            </button>
-          </form>
+          <div className="flex items-center gap-5">
+            <ThemeToggle />
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="mono text-[11px] uppercase tracking-[0.2em] text-muted transition-colors hover:text-cobalt-soft"
+              >
+                Sign out
+              </button>
+            </form>
+          </div>
         </div>
       </header>
       <div className="flex flex-1 flex-col">{children}</div>

@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Pick a workspace first." }, { status: 400 });
   }
   if (!accepts(file.name, file.type)) {
-    return NextResponse.json({ error: "Only PDF, TXT, MD and DOCX files can be added." }, { status: 415 });
+    return NextResponse.json({ error: "Only PDF, TXT, MD, DOCX and PPTX files can be added." }, { status: 415 });
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return NextResponse.json(
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "That file is empty." }, { status: 400 });
     }
     if (error instanceof UnsupportedFileError) {
-      return NextResponse.json({ error: "Only PDF, TXT, MD and DOCX files can be added." }, { status: 415 });
+      return NextResponse.json({ error: "Only PDF, TXT, MD, DOCX and PPTX files can be added." }, { status: 415 });
     }
     if (error instanceof NoTextError) {
       return NextResponse.json({ error: error.message }, { status: 422 });

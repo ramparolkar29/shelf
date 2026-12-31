@@ -4,6 +4,7 @@ import { humanizeDate, type DocumentRow } from "@/lib/library";
 function meta(doc: DocumentRow): string {
   const parts: string[] = [];
   if (doc.kind === "pdf" && doc.pageCount > 0) parts.push(`${doc.pageCount} pages`);
+  if (doc.kind === "pptx" && doc.pageCount > 0) parts.push(`${doc.pageCount} slides`);
   parts.push(`${doc.chunkCount} chunks`);
   parts.push(`${(doc.charCount / 1000).toFixed(1)}k chars`);
   const date = humanizeDate(doc.createdAt);

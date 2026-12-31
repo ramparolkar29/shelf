@@ -26,7 +26,7 @@ export type ConversationRow = {
   title: string;
 };
 
-const KINDS: DocKind[] = ["pdf", "text", "docx"];
+const KINDS: DocKind[] = ["pdf", "text", "docx", "pptx"];
 
 function kindOf(value: unknown): DocKind {
   return KINDS.includes(value as DocKind) ? (value as DocKind) : "text";

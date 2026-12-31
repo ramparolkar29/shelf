@@ -11,15 +11,15 @@ export class EmbeddingError extends Error {
   }
 }
 
+// The REST API honours taskType/title/outputDimensionality only at the top
+// level — inside embedContentConfig the dimension is silently ignored and the
+// full 3072 comes back, which cannot fit the vector(768) column.
 type EmbedRequest = {
   model: string;
   content: { parts: { text: string }[] };
-  embedContentConfig: {
-    taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY";
-    title?: string;
-    outputDimensionality: number;
-    autoTruncate: boolean;
-  };
+  taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY";
+  title?: string;
+  outputDimensionality: number;
 };
 
 type BatchResponse = {
@@ -67,12 +67,9 @@ function buildRequest(text: string, kind: "document" | "query", title?: string):
   return {
     model: `models/${model}`,
     content: { parts: [{ text }] },
-    embedContentConfig: {
-      taskType: kind === "document" ? "RETRIEVAL_DOCUMENT" : "RETRIEVAL_QUERY",
-      ...(title ? { title } : {}),
-      outputDimensionality: dimensions,
-      autoTruncate: true,
-    },
+    taskType: kind === "document" ? "RETRIEVAL_DOCUMENT" : "RETRIEVAL_QUERY",
+    ...(title ? { title } : {}),
+    outputDimensionality: dimensions,
   };
 }
 

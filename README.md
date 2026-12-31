@@ -59,7 +59,7 @@ No SMTP or email-sending setup is needed anywhere.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same page — the publishable anon key. Every row is protected by RLS scoped to `auth.uid()`; the service-role key is never used anywhere |
 | `AI_API_KEY` | Google AI Studio key (Gemini) or OpenAI key |
 | `AI_PROVIDER` | optional, `openai` to switch providers |
-| `AI_MODEL` | optional; defaults `gemini-2.5-flash` / `gpt-4o-mini` |
+| `AI_MODEL` | optional; defaults `gemini-3.5-flash-lite` / `gpt-4o-mini` |
 | `EMBEDDING_MODEL` | optional; defaults `gemini-embedding-001` at 768 dims |
 
 Restart the server after editing. Missing values show a setup screen that
@@ -100,7 +100,7 @@ local Playwright cache, or Edge.
 ## How it works
 
 ```
-upload → parse (pdf/txt-md/docx) → chunk (~1,200 chars, overlapping)
+upload → parse (pdf/txt-md/docx/pptx) → chunk (~1,200 chars, overlapping)
       → Gemini embedding (768d) → Postgres + pgvector
 ask   → embed question → match_chunks RPC → top passages into the prompt
       → grounded answer with [1][2] markers → stored conversation

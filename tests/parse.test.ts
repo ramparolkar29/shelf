@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { accepts, assertReadable, kindOf } from "@/lib/parse";
 
 describe("accepts", () => {
-  it.each(["notes.pdf", "Notes.PDF", "chapter.txt", "readme.md", "essay.docx"])(
+  it.each(["notes.pdf", "Notes.PDF", "chapter.txt", "readme.md", "essay.docx", "deck.pptx"])(
     "allows %s",
     (name) => {
       expect(accepts(name, "")).toBe(true);
     },
   );
 
-  it.each(["setup.exe", "photo.png", "archive.zip", "notes", "sheet.csv"])(
+  it.each(["setup.exe", "photo.png", "archive.zip", "notes", "sheet.csv", "lecture.ppt"])(
     "rejects %s",
     (name) => {
       expect(accepts(name, "")).toBe(false);
@@ -21,6 +21,7 @@ describe("accepts", () => {
     expect(accepts("a.txt", "text/plain")).toBe(true);
     expect(accepts("a.md", "text/markdown")).toBe(true);
     expect(accepts("a.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")).toBe(true);
+    expect(accepts("a.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation")).toBe(true);
   });
 
   it("rejects a pdf extension carrying a different mime", () => {
@@ -41,6 +42,8 @@ describe("kindOf", () => {
     expect(kindOf("a.pdf")).toBe("pdf");
     expect(kindOf("a.markdown")).toBe("text");
     expect(kindOf("a.docx")).toBe("docx");
+    expect(kindOf("a.pptx")).toBe("pptx");
+    expect(kindOf("a.ppt")).toBeNull();
     expect(kindOf("a.xlsx")).toBeNull();
   });
 });

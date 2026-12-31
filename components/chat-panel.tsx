@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CitationChip, CitationSource } from "@/components/citation-chip";
+import MathText from "@/components/math-text";
 import {
   askShelf,
   loadConversation,
@@ -215,7 +216,7 @@ export default function ChatPanel({
                 key={key}
                 className="rounded-2xl border border-line bg-well/80 px-4 py-3.5 text-sm leading-relaxed text-ink-2"
               >
-                {message.content}
+                <MathText text={message.content} />
               </div>
             );
           }
@@ -224,9 +225,9 @@ export default function ChatPanel({
             <div key={key} className="text-sm leading-[1.75] text-ink">
               {splitCitations(message.content).map((run, runIndex) => {
                 const runKey = `${key}r${runIndex}`;
-                if (run.marker === null) return <span key={runKey}>{run.text}</span>;
+                if (run.marker === null) return <MathText key={runKey} text={run.text} />;
                 const citation = message.citations.find((c) => c.id === run.marker);
-                if (!citation) return <span key={runKey}>{run.text}</span>;
+                if (!citation) return <MathText key={runKey} text={run.text} />;
                 const openSource =
                   openCitation && openCitation.key === runKey ? openCitation.citation : null;
                 return (

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { isSupabaseConfigured } from "@/lib/env";
+import ThemeToggle from "@/components/theme-toggle";
 
 const CARDS = [
   {
     kind: "pdf",
     title: "systems-lecture-7.pdf",
     meta: "34 pages · 61 chunks",
-    style: { left: "0%", top: "4%", width: "54%", transform: "rotateY(24deg) rotateZ(-5deg)" },
+    style: { left: "4%", top: "8%", width: "48%", transform: "rotateY(13deg) rotateZ(-4deg)" },
     drift: "drift",
     delay: "0ms",
   },
@@ -14,7 +15,7 @@ const CARDS = [
     kind: "md",
     title: "notes-on-indexing.md",
     meta: "12 chunks",
-    style: { right: "0%", top: "0%", width: "42%", transform: "rotateY(-18deg) rotateZ(4deg)" },
+    style: { right: "4%", top: "4%", width: "38%", transform: "rotateY(-10deg) rotateZ(3deg)" },
     drift: "drift-slow",
     delay: "700ms",
   },
@@ -22,7 +23,7 @@ const CARDS = [
     kind: "docx",
     title: "design-review.docx",
     meta: "8 pages · 19 chunks",
-    style: { left: "6%", bottom: "12%", width: "42%", transform: "rotateY(16deg) rotateZ(3deg)" },
+    style: { left: "8%", bottom: "14%", width: "38%", transform: "rotateY(10deg) rotateZ(2deg)" },
     drift: "drift-slow",
     delay: "1400ms",
   },
@@ -32,7 +33,7 @@ const STEPS = [
   {
     n: "01",
     title: "Drop files in",
-    body: "PDF, Markdown, plain text or DOCX. Each one lands in a workspace — a course, a project, a case file.",
+    body: "PDF, Markdown, plain text, DOCX or PPTX. Each one lands in a workspace — a course, a project, a case file.",
   },
   {
     n: "02",
@@ -63,12 +64,15 @@ export default function LandingPage() {
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-8">
         <span className="mono text-[13px] tracking-[0.3em] text-ink uppercase">shelf</span>
-        <Link
-          href="/login"
-          className="mono rounded-full border border-line px-4 py-2 text-[11px] tracking-[0.2em] text-ink-2 uppercase transition-colors hover:border-cobalt hover:text-ink"
-        >
-          Log in
-        </Link>
+        <div className="flex items-center gap-5">
+          <ThemeToggle />
+          <Link
+            href="/login"
+            className="mono rounded-full border border-line px-4 py-2 text-[11px] tracking-[0.2em] text-ink-2 uppercase transition-colors hover:border-cobalt hover:text-ink"
+          >
+            Log in
+          </Link>
+        </div>
       </header>
 
       <section className="relative z-10 mx-auto grid w-full max-w-6xl gap-16 px-6 pt-8 pb-24 lg:grid-cols-[1.05fr_1fr] lg:items-center">
@@ -141,10 +145,10 @@ export default function LandingPage() {
           <article
             className="glass absolute rounded-2xl p-5"
             style={{
-              right: "0%",
-              bottom: "4%",
-              width: "46%",
-              transform: "rotateY(-12deg) rotateZ(-2deg)",
+              right: "4%",
+              bottom: "9%",
+              width: "40%",
+              transform: "rotateY(-8deg) rotateZ(-2deg)",
             }}
           >
             <div className="drift" style={{ animationDelay: "2100ms" }}>

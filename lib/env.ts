@@ -45,7 +45,7 @@ export function embeddingConfig() {
 export function chatModel(): string {
   return (
     process.env.AI_MODEL?.trim() ||
-    (aiProvider() === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash")
+    (aiProvider() === "openai" ? "gpt-4o-mini" : "gemini-3.5-flash-lite")
   );
 }
 

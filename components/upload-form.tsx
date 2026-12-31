@@ -6,7 +6,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/env";
 
 type Phase = "idle" | "busy" | "done" | "error";
 
-const ACCEPT = ".pdf,.txt,.md,.markdown,.docx";
+const ACCEPT = ".pdf,.txt,.md,.markdown,.docx,.pptx";
 
 export default function UploadForm({ workspaceId }: { workspaceId: string }) {
   const router = useRouter();
@@ -82,7 +82,7 @@ export default function UploadForm({ workspaceId }: { workspaceId: string }) {
         <div>
           <p className="mono text-[11px] uppercase tracking-[0.22em] text-muted">Add documents</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-2">
-            Drop a file here, or pick one. PDF, TXT, MD and DOCX — up to 6 MB each.
+            Drop a file here, or pick one. PDF, TXT, MD, DOCX and PPTX — up to 6 MB each.
           </p>
         </div>
         <button

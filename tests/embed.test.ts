@@ -35,7 +35,9 @@ function ok(value: number[]) {
 type BatchRequest = {
   model?: string;
   content?: { parts?: { text?: string }[] };
-  embedContentConfig?: Record<string, string | number | boolean | undefined>;
+  taskType?: string;
+  title?: string;
+  outputDimensionality?: number;
 };
 
 type BatchBody = { requests: BatchRequest[] };
@@ -65,8 +67,8 @@ describe("embedTexts", () => {
     await embedTexts(["hello"], "document", { title: "notes.pdf", fetchImpl: impl });
 
     const request = calls[0].body.requests[0];
-    expect(request.embedContentConfig?.outputDimensionality).toBe(768);
-    expect(request.embedContentConfig?.autoTruncate).toBe(true);
+    expect(request.outputDimensionality).toBe(768);
+    expect(request).not.toHaveProperty("embedContentConfig");
   });
 
   it("posts to the batch embedding endpoint for the configured model", async () => {
@@ -87,13 +89,13 @@ describe("embedTexts", () => {
   it("marks documents for retrieval with a title and queries without one", async () => {
     const doc = recorder(() => ok(Array.from({ length: 768 }, () => 0.1)));
     await embedTexts(["text"], "document", { title: "chapter.pdf", fetchImpl: doc.impl });
-    expect(doc.calls[0].body.requests[0].embedContentConfig?.taskType).toBe("RETRIEVAL_DOCUMENT");
-    expect(doc.calls[0].body.requests[0].embedContentConfig?.title).toBe("chapter.pdf");
+    expect(doc.calls[0].body.requests[0].taskType).toBe("RETRIEVAL_DOCUMENT");
+    expect(doc.calls[0].body.requests[0].title).toBe("chapter.pdf");
 
     const query = recorder(() => ok(Array.from({ length: 768 }, () => 0.1)));
     await embedTexts(["what is a btree"], "query", { fetchImpl: query.impl });
-    expect(query.calls[0].body.requests[0].embedContentConfig?.taskType).toBe("RETRIEVAL_QUERY");
-    expect(query.calls[0].body.requests[0].embedContentConfig?.title).toBeUndefined();
+    expect(query.calls[0].body.requests[0].taskType).toBe("RETRIEVAL_QUERY");
+    expect(query.calls[0].body.requests[0].title).toBeUndefined();
   });
 
   it("keeps results in input order across batches", async () => {
