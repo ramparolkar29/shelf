@@ -95,6 +95,7 @@ First upload indexes in seconds; then ask across the whole shelf.
 
 ```bash
 npm test           # 141 unit tests
+npm run typecheck  # route types + tsc
 npm run build      # production bundle
 npm run verify     # headless smoke against a running `npm start` server
 ```
