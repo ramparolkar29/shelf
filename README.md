@@ -1,5 +1,9 @@
 # shelf
 
+![ci](https://github.com/ramparolkar29/shelf/actions/workflows/ci.yml/badge.svg)
+
+**Live: https://shelf-dusky-three.vercel.app**
+
 Chat with your own documents. Upload files into a workspace, ask one question
 across everything on the shelf, and get an answer that cites the exact passage
 it came from — or an honest "nothing on this shelf covers that". Documents
@@ -9,20 +13,29 @@ Runs entirely on your own Supabase project and your own model key. No account
 is shared, no document leaves your infrastructure except as text sent to the
 embedding and answer APIs.
 
+| Landing | Sign-in |
+| --- | --- |
+| ![landing](docs/screenshots/landing.png) | ![sign-in](docs/screenshots/login.png) |
+
+Bad URL? The page sinks — a wave-tank 404 with buoyant digits you can grab and
+throw ([components/sinking-404.tsx](components/sinking-404.tsx)).
+
+![the sinking 404](docs/screenshots/notfound.png)
+
 ## Status (verified vs pending-environment)
 
 | Area | State |
 | --- | --- |
-| Unit tests (106) | verified green |
+| Unit tests (141) | verified green |
 | Type check, eslint, production build | verified green |
-| Landing, login, app shell in a headless browser, zero console errors | verified |
+| Landing, login, app shell and the 404 tank in a headless browser, zero console errors | verified |
 | 3D scene paints real pixels under headless WebGL (SwiftShader) | verified |
 | `npm audit --omit=dev` | 0 vulnerabilities |
-| Upload → parse → chunk → embed end-to-end | code + tests done; **needs a Supabase project to run** |
-| Google OAuth sign-in end-to-end | code done; **needs the Google OAuth client** |
+| Live deployment | running on Vercel with a real Supabase project and model key |
+| Upload → parse → chunk → embed end-to-end | code + tests done; **needs `supabase/schema.sql` run once** |
+| Google OAuth sign-in | code done; **needs the OAuth client, with the live URL added to its origins** |
 | Guest (anonymous) sessions | code done; **needs Anonymous sign-in enabled** |
-| Grounded answers with citations | code + unit tests done; **needs `AI_API_KEY`** |
-| Reduced-motion static frame of the scene | implemented; automated check skips until env exists |
+| Reduced-motion static frame of the scene | implemented |
 
 The smoke test (`npm run verify`) exercises the configured paths when env is
 present and reports the rest as honest skips — it never fakes a pass.
@@ -81,7 +94,7 @@ First upload indexes in seconds; then ask across the whole shelf.
 ### Verify
 
 ```bash
-npm test           # 106 unit tests
+npm test           # 141 unit tests
 npm run build      # production bundle
 npm run verify     # headless smoke against a running `npm start` server
 ```
@@ -91,11 +104,17 @@ local Playwright cache, or Edge.
 
 ## Deploy to Vercel
 
+This repo is already deployed at
+[https://shelf-dusky-three.vercel.app](https://shelf-dusky-three.vercel.app).
+For a fresh deploy of your own:
+
 1. Push this repo to GitHub, import it on Vercel.
 2. Add the same environment variables in Project → Settings → Environment
-   Variables.
+   Variables (`NEXT_PUBLIC_*` are read at build time, so add them before the
+   first build).
 3. In Supabase → URL Configuration, add `https://<your-app>.vercel.app` to
-   Site URL / redirect list so the OTP email link returns to the right host.
+   Site URL and Redirect URLs, and add the same origin to the Google OAuth
+   client's Authorized JavaScript origins.
 
 ## How it works
 
