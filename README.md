@@ -1,8 +1,10 @@
 # shelf
 
-![ci](https://github.com/ramparolkar29/shelf/actions/workflows/ci.yml/badge.svg)
+[![ci](https://github.com/ramparolkar29/shelf/actions/workflows/ci.yml/badge.svg)](https://github.com/ramparolkar29/shelf/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Live: https://shelf-dusky-three.vercel.app**
+**Live: https://shelf-dusky-three.vercel.app** — sign in with Google, or open a
+guest shelf.
 
 Chat with your own documents. Upload files into a workspace, ask one question
 across everything on the shelf, and get an answer that cites the exact passage
@@ -13,12 +15,31 @@ Runs entirely on your own Supabase project and your own model key. No account
 is shared, no document leaves your infrastructure except as text sent to the
 embedding and answer APIs.
 
+**Stack:** Next.js 16 (App Router, cacheComponents) · Supabase Postgres +
+pgvector · Gemini embeddings at 768 dimensions · three.js · vitest.
+
+## What you get
+
+- **Answers that cite** — numbered markers point at the file and the passage
+  behind each claim; with no matching passage the app says so instead of
+  inventing an answer.
+- **One shelf at a time** — retrieval is scoped to the workspace you're in, and
+  every table is protected by RLS policies keyed to `auth.uid()`. The
+  service-role key is never used anywhere in the codebase.
+- **A 3D shelf with a real fallback** — cards float in three.js; the same
+  documents stay listed in `components/document-list.tsx` for keyboards and
+  machines without WebGL.
+- **Readable answers** — KaTeX maths, citation chips, stored conversations.
+- **Guest mode** — an anonymous Supabase session for a quick look; nothing is
+  retained after sign-out.
+- **A 404 that sinks** — a wave-tank with buoyant digits you can grab and throw
+  ([components/sinking-404.tsx](components/sinking-404.tsx)).
+
 | Landing | Sign-in |
 | --- | --- |
 | ![landing](docs/screenshots/landing.png) | ![sign-in](docs/screenshots/login.png) |
 
-Bad URL? The page sinks — a wave-tank 404 with buoyant digits you can grab and
-throw ([components/sinking-404.tsx](components/sinking-404.tsx)).
+Bad URL? The page sinks:
 
 ![the sinking 404](docs/screenshots/notfound.png)
 
@@ -31,10 +52,10 @@ throw ([components/sinking-404.tsx](components/sinking-404.tsx)).
 | Landing, login, app shell and the 404 tank in a headless browser, zero console errors | verified |
 | 3D scene paints real pixels under headless WebGL (SwiftShader) | verified |
 | `npm audit --omit=dev` | 0 vulnerabilities |
-| Live deployment | running on Vercel with a real Supabase project and model key |
-| Upload → parse → chunk → embed end-to-end | code + tests done; **needs `supabase/schema.sql` run once** |
-| Google OAuth sign-in | code done; **needs the OAuth client, with the live URL added to its origins** |
-| Guest (anonymous) sessions | code done; **needs Anonymous sign-in enabled** |
+| Live deployment | running on Vercel against a real Supabase project and model key |
+| Upload → parse → chunk → embed → cited answer | verified live |
+| Google OAuth sign-in | verified live — the OAuth app is still in **Testing** mode, so add test users or publish it for open sign-in |
+| Guest (anonymous) sessions | verified live |
 | Reduced-motion static frame of the scene | implemented |
 
 The smoke test (`npm run verify`) exercises the configured paths when env is
@@ -65,6 +86,8 @@ present and reports the rest as honest skips — it never fakes a pass.
 No SMTP or email-sending setup is needed anywhere.
 
 ### 2. Add `.env.local`
+
+`cp .env.example .env.local`, then fill in the values below.
 
 | Variable | Where it comes from |
 | --- | --- |
@@ -127,3 +150,11 @@ ask   → embed question → match_chunks RPC → top passages into the prompt
 ```
 
 Answers without matching passages say so plainly instead of inventing one.
+
+## More
+
+- [docs/walkthrough.md](docs/walkthrough.md) — how the pieces fit together, what
+  is verified, and the dead ends worth knowing before you extend it.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — the checks to run and where new code
+  belongs.
+- [SECURITY.md](SECURITY.md) — report a problem privately instead of publicly.
