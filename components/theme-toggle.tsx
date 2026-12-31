@@ -1,29 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "shelf-theme";
+const CHANGE_EVENT = "shelf-theme-change";
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(CHANGE_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+const getSnapshot = () => document.documentElement.classList.contains("dark");
+const getServerSnapshot = () => false;
 
 /*
- * Server and client both render "dark mode" first; the real state is read in
- * an effect so SSR never guesses the theme (and hydration never mismatches).
+ * The html element owns the theme class, so the store reads it directly rather
+ * than mirroring it into state — SSR renders one label, the client corrects it.
  */
 export default function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
+  const dark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggle = () => {
-    const next = !document.documentElement.classList.contains("dark");
+    const next = !dark;
     document.documentElement.classList.toggle("dark", next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next ? "dark" : "light");
     } catch {
       // Private mode may deny storage — the class still flips for this page.
     }
-    setDark(next);
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   };
 
   return (

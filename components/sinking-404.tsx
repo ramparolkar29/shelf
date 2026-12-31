@@ -33,8 +33,7 @@ const EX_X = 0.72;
 const EX_Y = 0.68;
 const SPRITE_PAD = 16;
 
-const BOOL_KEYS = ["waves", "caustics", "seaLife", "bubbles", "glassFx", "slowMo"] as const;
-type BoolKey = (typeof BOOL_KEYS)[number];
+type BoolKey = "waves" | "caustics" | "seaLife" | "bubbles" | "glassFx" | "slowMo";
 
 type Body = {
   id: string;
@@ -193,7 +192,9 @@ function buildDigitSprite(char: string, w: number, h: number): HTMLCanvasElement
 export default function Sinking404() {
   const router = useRouter();
   const routerRef = useRef(router);
-  routerRef.current = router;
+  useEffect(() => {
+    routerRef.current = router;
+  }, [router]);
   const stageRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLCanvasElement>(null);
   const fgRef = useRef<HTMLCanvasElement>(null);
